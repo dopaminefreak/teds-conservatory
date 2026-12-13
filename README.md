@@ -6,42 +6,34 @@ A personal literary archive for poetry, personal essays, and short stories. The 
 
 ## Writing and publishing
 
-Writing lives separately from the site's layout in `src/content/writing/`, arranged by form:
+Add writing directly on GitHub, from a computer or phone:
 
-- `poetry/`
-- `essays/`
-- `short-stories/`
+1. Choose **New poem**, **New essay**, or **New short story** below. Sign in to GitHub if asked.
+2. In the filename field, enter a short name ending in `.md`, such as `the-open-window.md`.
+3. Paste the short template below, fill in your title, slug, and date, then add your writing under the closing `---`. Keep `status: draft` while working; change it to `published` when you want it on the site.
+4. Choose **Commit changes**. Published writing appears after the site rebuilds.
 
-Each Markdown file starts with metadata (YAML frontmatter). For example:
+**Start a new file:** [New poem](https://github.com/dopaminefreak/teds-conservatory/new/main/src/content/writing/poetry) · [New essay](https://github.com/dopaminefreak/teds-conservatory/new/main/src/content/writing/essays) · [New short story](https://github.com/dopaminefreak/teds-conservatory/new/main/src/content/writing/short-stories)
+
+Paste this at the top of the new file, replacing the example values. Use the matching `form` value for the kind of writing:
 
 ```md
 ---
-title: "A new piece"
-subtitle: "Optional subtitle"
-slug: a-new-piece
+title: "Your title"
+slug: your-unique-title
 form: poetry
-publishedAt: 2026-06-18
-categories:
-  - Nature
-tags:
-  - morning
-featured: false
+publishedAt: 2026-12-13
 status: draft
-authorNote: "Optional note shown after the piece."
 ---
 
-Write the piece here in Markdown.
+Write your piece here.
 ```
 
-Allowed `form` values are `poetry`, `essay`, and `short-story`. Categories are `Nature`, `Philosophy`, `Love`, `Identity`, `Society`, and `Personal Reflections`; a piece can have more than one. Use `status: draft` while working and switch to `published` when ready. Drafts are excluded from the generated site. Set `featured: true` to make a published work eligible for the homepage feature.
+For essays use `form: essay`; for short stories use `form: short-story`. Replace the example date with the publication date (`YYYY-MM-DD`). The filename and `slug` should be unique and use lowercase letters and hyphens. Optional details can be added below `form`: `subtitle: "A subtitle"`, `categories:` followed by one or more valid categories (`Nature`, `Philosophy`, `Love`, `Identity`, `Society`, `Personal Reflections`), `tags: [tag-one, tag-two]`, `featured: true`, or `authorNote: "A note for readers"`.
 
-### Add or edit a piece on GitHub (including on a phone)
+Use Markdown for the writing. To preserve poetry line breaks, put two spaces at the end of each line and leave a blank line between stanzas. Essays and stories can use blank lines between paragraphs, `##` for headings, `*italics*`, and `**bold**.
 
-1. Open the repository on GitHub and navigate to `src/content/writing/` and the appropriate form folder.
-2. To add a piece, choose **Add file → Create new file**. Name it with a short, URL-friendly filename ending in `.md`, such as `poetry/a-new-piece.md`. On mobile, use the repository's **+** / **Add file** menu.
-3. Paste the frontmatter and writing. Keep the slug unique and use an ISO date (`YYYY-MM-DD`). For poetry, use two spaces at the end of each line to preserve line breaks in Markdown, and a blank line between stanzas.
-4. Commit the file with `status: draft` to keep it off the public site. When ready, edit the file, set `status: published`, and commit. The site redeploys automatically.
-5. To revise a work, open its file and choose **Edit**. To remove it, use the file's **Delete this file** action and commit the change.
+To edit a piece later, open its `.md` file in the same folder and choose **Edit**. To remove it, choose **Delete this file** and commit the change. Drafts are not shown on the site.
 
 You can also create a file from a local editor and push it to the same folder. A private administration dashboard is intentionally not included: GitHub Pages serves static files and cannot securely host server-side login or editing. GitHub's repository permissions and file editor are the free publishing workflow.
 
