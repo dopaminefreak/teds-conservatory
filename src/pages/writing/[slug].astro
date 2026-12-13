@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategoryList from '../../components/CategoryList.astro';
+import { getCollection, render } from 'astro:content';
+import { basePath } from '../../utils/site';
+
+export async function getStaticPaths() {
+  const published = (await getCollection('writing', ({ data }) => data.status === 'published'))
+    .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+  return published.map((piece, index) => ({
+    params: { slug: piece.data.slug },
+    props: {
+      piece,
+      newer: published[index - 1] ?? null,
+      older: published[index + 1] ?? null,
+    },
+  }));
+}
+
+const { piece, newer, older } = Astro.props;
+const { Content } = await render(piece);
+const formLabels = {
+  poetry: 'Poetry',
+  essay: 'Personal essay',
+  'short-story': 'Short story',
+};
+---
+
+<BaseLayout
+  title={`${piece.data.title} — Ted’s Conservatory`}
+  description={piece.data.subtitle ?? `Read ${piece.data.title} in Ted’s Conservatory.`}
+>
+  <article class="reading-page">
+    <div class="reading-topline"><a href={`${basePath}archive/`}>← Return to the Library</a></div>
+    <header class="reading-header">
+      <p class={`form-label form-${piece.data.form}`}>{formLabels[piece.data.form]}</p>
+      <h1>{piece.data.title}</h1>
+      {piece.data.subtitle && <p class="reading-subtitle">{piece.data.subtitle}</p>}
+      <div class="reading-meta">
+        <time datetime={piece.data.publishedAt.toISOString()}>
+          {piece.data.publishedAt.toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}
+        </time>
+      </div>
+      <CategoryList categories={piece.data.categories} />
+    </header>
+    <div class:list={['prose', { 'poem-prose': piece.data.form === 'poetry' }]}>
+      <Content />
+    </div>
+    {piece.data.authorNote && <aside class="author-note"><strong>A note from the author</strong><br />{piece.data.authorNote}</aside>}
+    <nav class="piece-navigation" aria-label="Navigate between pieces">
+      {newer ? <a href={`${basePath}writing/${newer.data.slug}/`}><strong>← Newer piece</strong>{newer.data.title}</a> : <span />}
+      {older && <a href={`${basePath}writing/${older.data.slug}/`}><strong>Older piece →</strong>{older.data.title}</a>}
+    </nav>
+  </article>
+</BaseLayout>

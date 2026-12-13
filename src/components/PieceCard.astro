@@ -1,0 +1,43 @@
+---
+import CategoryList from './CategoryList.astro';
+import { basePath } from '../utils/site';
+
+interface Piece {
+  data: {
+    title: string;
+    subtitle?: string;
+    form: 'poetry' | 'essay' | 'short-story';
+    publishedAt: Date;
+    categories: string[];
+    slug: string;
+  };
+  body?: string;
+}
+
+const { piece, featured = false } = Astro.props as { piece: Piece; featured?: boolean };
+const excerpt = (piece.body ?? '')
+  .replace(/^---[\s\S]*?---/, '')
+  .replace(/[#>*_`-]/g, '')
+  .replace(/\s+/g, ' ')
+  .trim()
+  .slice(0, 180);
+const formLabels = {
+  poetry: 'Poetry',
+  essay: 'Personal essay',
+  'short-story': 'Short story',
+};
+---
+
+<article class:list={['piece-card', { 'piece-card-featured': featured }]}>
+  <div class="piece-meta">
+    <span class={`form-label form-${piece.data.form}`}>{formLabels[piece.data.form]}</span>
+    <time datetime={piece.data.publishedAt.toISOString()}>
+      {piece.data.publishedAt.toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}
+    </time>
+  </div>
+  <h3><a href={`${basePath}writing/${piece.data.slug}/`}>{piece.data.title}</a></h3>
+  {piece.data.subtitle && <p class="piece-subtitle">{piece.data.subtitle}</p>}
+  <p class="piece-excerpt">{excerpt}{excerpt.length >= 180 ? '…' : ''}</p>
+  <CategoryList categories={piece.data.categories} />
+  <a class="text-link" href={`${basePath}writing/${piece.data.slug}/`}>Read this piece <span aria-hidden="true">→</span></a>
+</article>

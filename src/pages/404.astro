@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { basePath } from '../utils/site';
+---
+
+<BaseLayout title="Page not found — Ted’s Conservatory">
+  <section class="not-found">
+    <p class="eyebrow">A path through the leaves</p>
+    <h1>Nothing is growing here just yet.</h1>
+    <p>The page may have moved, or the trail may have ended.</p>
+    <a class="button-link" href={`${basePath}archive/`}>Return to the Library</a>
+  </section>
+</BaseLayout>

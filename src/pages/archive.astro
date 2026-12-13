@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PieceCard from '../components/PieceCard.astro';
+import { getCollection } from 'astro:content';
+
+const pieces = (await getCollection('writing', ({ data }) => data.status === 'published'))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const categories = ['Nature', 'Philosophy', 'Love', 'Identity', 'Society', 'Personal Reflections'];
+---
+
+<BaseLayout
+  title="The Library — Ted’s Conservatory"
+  description="Search and browse poetry, personal essays, and short stories in Ted’s Conservatory."
+>
+  <section class="page-intro">
+    <p class="eyebrow">Every leaf has a place</p>
+    <h1>The Library</h1>
+    <p>Browse the whole collection by form or subject, or search for a word that has been on your mind.</p>
+  </section>
+
+  <section class="home-section" aria-label="Writing archive">
+    <form class="archive-controls" id="archive-filters">
+      <label for="archive-search">Search title and writing
+        <input id="archive-search" name="q" type="search" placeholder="Try a word or phrase…" autocomplete="off" />
+      </label>
+      <label for="form-filter">Form
+        <select id="form-filter" name="form">
+          <option value="">All forms</option>
+          <option value="poetry">Poetry</option>
+          <option value="essay">Personal essays</option>
+          <option value="short-story">Short stories</option>
+        </select>
+      </label>
+      <label for="category-filter">Subject
+        <select id="category-filter" name="category">
+          <option value="">All subjects</option>
+          {categories.map((category) => <option value={category}>{category}</option>)}
+        </select>
+      </label>
+      <label for="sort-filter">Sort by date
+        <select id="sort-filter" name="sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+      </label>
+    </form>
+    <p class="archive-count" id="archive-count" aria-live="polite"></p>
+    <div class="archive-grid" id="archive-results">
+      {pieces.map((piece) => (
+        <div
+          class="archive-entry"
+          data-title={piece.data.title}
+          data-form={piece.data.form}
+          data-categories={piece.data.categories.join('|')}
+          data-date={piece.data.publishedAt.toISOString()}
+          data-search={`${piece.data.title} ${piece.data.subtitle ?? ''} ${piece.data.categories.join(' ')} ${piece.data.tags.join(' ')} ${piece.body ?? ''}`}
+        >
+          <PieceCard piece={piece} />
+        </div>
+      ))}
+    </div>
+    <p class="no-results" id="no-results" hidden>No writing found for those choices. Try another word or clear a filter.</p>
+  </section>
+
+  <script>
+    const form = document.querySelector<HTMLFormElement>('#archive-filters');
+    const search = document.querySelector<HTMLInputElement>('#archive-search');
+    const formFilter = document.querySelector<HTMLSelectElement>('#form-filter');
+    const categoryFilter = document.querySelector<HTMLSelectElement>('#category-filter');
+    const sortFilter = document.querySelector<HTMLSelectElement>('#sort-filter');
+    const results = document.querySelector<HTMLElement>('#archive-results');
+    const count = document.querySelector<HTMLElement>('#archive-count');
+    const empty = document.querySelector<HTMLElement>('#no-results');
+
+    if (form && search && formFilter && categoryFilter && sortFilter && results && count && empty) {
+      const entries = Array.from(results.querySelectorAll<HTMLElement>('.archive-entry'));
+      const params = new URLSearchParams(window.location.search);
+      search.value = params.get('q') ?? '';
+      formFilter.value = params.get('form') ?? '';
+      categoryFilter.value = params.get('category') ?? '';
+
+      const update = () => {
+        const query = search.value.trim().toLocaleLowerCase();
+        const visible = entries.filter((entry) => {
+          const matchesQuery = (entry.dataset.search ?? '').toLocaleLowerCase().includes(query);
+          const matchesForm = !formFilter.value || entry.dataset.form === formFilter.value;
+          const categories = (entry.dataset.categories ?? '').split('|');
+          const matchesCategory = !categoryFilter.value || categories.includes(categoryFilter.value);
+          return matchesQuery && matchesForm && matchesCategory;
+        });
+        visible.sort((a, b) => {
+          const difference = Date.parse(a.dataset.date ?? '') - Date.parse(b.dataset.date ?? '');
+          return sortFilter.value === 'oldest' ? difference : -difference;
+        });
+        entries.forEach((entry) => { entry.hidden = !visible.includes(entry); });
+        visible.forEach((entry) => results.append(entry));
+        count.textContent = `${visible.length} ${visible.length === 1 ? 'piece' : 'pieces'}`;
+        empty.hidden = visible.length > 0;
+      };
+
+      form.addEventListener('submit', (event) => event.preventDefault());
+      form.addEventListener('input', update);
+      form.addEventListener('change', update);
+      update();
+    }
+  </script>
+</BaseLayout>

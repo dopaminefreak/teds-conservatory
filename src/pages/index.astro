@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PieceCard from '../components/PieceCard.astro';
+import { getCollection } from 'astro:content';
+import { basePath } from '../utils/site';
+
+const published = (await getCollection('writing', ({ data }) => data.status === 'published'))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const featured = published.filter((piece) => piece.data.featured).slice(0, 3);
+const recent = published.slice(0, 4);
+---
+
+<BaseLayout
+  title="Ted’s Conservatory — words wrote by me, words spoken from soul"
+  description="A personal collection of poetry, personal essays, and short stories by Ted."
+>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-content">
+      <p class="eyebrow">A personal literary collection</p>
+      <h1 id="hero-title">Ted’s<br />Conservatory</h1>
+      <p class="motto">words wrote by me, words spoken from soul</p>
+      <p class="hero-description">A quiet place for poems, reflections, and stories to take root — gathered here with room to wander, linger, and read.</p>
+      <a class="button-link" href={`${basePath}archive/`}>Wander the library <span aria-hidden="true">&nbsp;↗</span></a>
+    </div>
+    <svg class="hero-sprig" viewBox="0 0 170 220" fill="none" aria-hidden="true">
+      <path d="M25 201C72 156 82 100 135 20" stroke="currentColor" stroke-width="2" />
+      <path d="M61 155C25 153 15 130 19 112C45 113 63 129 61 155Z" fill="#78945D" />
+      <path d="M80 119C79 87 99 68 123 67C124 91 107 112 80 119Z" fill="#9AAB6B" />
+      <path d="M103 81C76 69 70 46 79 27C103 36 114 57 103 81Z" fill="#78945D" />
+      <path d="M44 175C20 168 8 179 6 194C24 203 39 194 44 175Z" fill="#9AAB6B" />
+      <circle cx="134" cy="24" r="13" fill="#D8898D" />
+      <circle cx="134" cy="24" r="4" fill="#D3A63B" />
+    </svg>
+  </section>
+
+  <p class="intro-note">A living shelf of words, tended slowly. Come in for a moment, or stay a while.</p>
+
+  {featured.length > 0 && (
+    <section class="home-section" aria-labelledby="featured-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow">Tended for you</p><h2 id="featured-heading">In the light</h2></div>
+        <a class="text-link" href={`${basePath}archive/`}>All writing <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="featured-grid">
+        {featured.map((piece) => <PieceCard piece={piece} featured />)}
+      </div>
+    </section>
+  )}
+
+  <section class="home-section" aria-labelledby="recent-heading">
+    <div class="section-heading">
+      <div><p class="eyebrow">Freshly gathered</p><h2 id="recent-heading">Recent writing</h2></div>
+      <a class="text-link" href={`${basePath}archive/`}>Browse the archive <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="recent-list">
+      {recent.map((piece) => (
+        <div class="recent-item">
+          <a href={`${basePath}writing/${piece.data.slug}/`}>{piece.data.title}</a>
+          <time datetime={piece.data.publishedAt.toISOString()}>
+            {piece.data.publishedAt.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
+          </time>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="forms-heading">
+    <div class="section-heading">
+      <div><p class="eyebrow">Choose a path</p><h2 id="forms-heading">Explore the collection</h2></div>
+    </div>
+    <div class="forms-grid">
+      <a class="form-tile" href={`${basePath}archive/?form=poetry`}>
+        <span>01 / small, bright things</span><h3>Poetry</h3><p>Lines to hold a feeling, a season, a passing thought.</p>
+      </a>
+      <a class="form-tile" href={`${basePath}archive/?form=essay`}>
+        <span>02 / looking closer</span><h3>Personal essays</h3><p>Notes from a life in progress and the questions it gathers.</p>
+      </a>
+      <a class="form-tile" href={`${basePath}archive/?form=short-story`}>
+        <span>03 / elsewhere, for a while</span><h3>Short stories</h3><p>Brief doorways into imagined lives and possible worlds.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="home-section about-band" aria-labelledby="about-heading">
+    <div>
+      <p class="eyebrow">A note from the keeper</p>
+      <h2 id="about-heading">A little about me</h2>
+      <p>This conservatory is a personal home for words — a place to make, keep, and share the writing that matters to me. The full story is still being written.</p>
+    </div>
+    <a class="button-link" href={`${basePath}about/`}>Read about Ted <span aria-hidden="true">&nbsp;→</span></a>
+  </section>
+</BaseLayout>

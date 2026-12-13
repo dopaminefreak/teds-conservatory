@@ -1,0 +1,21 @@
+---
+import { basePath } from '../utils/site';
+---
+
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="wordmark" href={basePath} aria-label="Ted's Conservatory home">
+      <span class="wordmark-mark" aria-hidden="true">✳</span>
+      <span>Ted’s <i>Conservatory</i></span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href={basePath}>Home</a>
+      <a href={`${basePath}about/`}>About</a>
+      <a href={`${basePath}archive/?form=poetry`}>Poetry</a>
+      <a href={`${basePath}archive/?form=essay`}>Essays</a>
+      <a href={`${basePath}archive/?form=short-story`}>Short Stories</a>
+      <a href={`${basePath}archive/`}>Library <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
