@@ -69,6 +69,6 @@ The included `.github/workflows/deploy.yml` builds and publishes the site on pus
 
 The project name is configured as Astro's base path in `astro.config.mjs`, so internal links and assets work from this free project subdomain. No custom domain, paid hosting, API, database, or CMS is required. Since the repository is public for free GitHub Pages hosting, its source and Markdown content are public.
 
-## Demonstration content
+## Content notes
 
-The sample pieces in the content folders are explicitly marked as demonstrations. Replace or remove them before treating the archive as your own published writing. The autobiography page also contains clearly marked placeholders; no personal history has been invented.
+There are no demonstration pieces in the writing folders. Add your own work using the Markdown format above; the archive displays an empty-state message until you publish a piece. The autobiography page contains clearly marked placeholders; no personal history has been invented.

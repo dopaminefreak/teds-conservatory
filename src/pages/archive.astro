@@ -44,7 +44,7 @@ const categories = ['Nature', 'Philosophy', 'Love', 'Identity', 'Society', 'Pers
         </select>
       </label>
     </form>
-    <p class="archive-count" id="archive-count" aria-live="polite"></p>
+    <p class="archive-count" id="archive-count" aria-live="polite">{pieces.length} {pieces.length === 1 ? 'piece' : 'pieces'}</p>
     <div class="archive-grid" id="archive-results">
       {pieces.map((piece) => (
         <div
@@ -59,7 +59,11 @@ const categories = ['Nature', 'Philosophy', 'Love', 'Identity', 'Society', 'Pers
         </div>
       ))}
     </div>
-    <p class="no-results" id="no-results" hidden>No writing found for those choices. Try another word or clear a filter.</p>
+    <p class="no-results" id="no-results" hidden={pieces.length > 0}>
+      {pieces.length
+        ? 'No writing found for those choices. Try another word or clear a filter.'
+        : 'No published writing yet. New work will appear here when it is ready.'}
+    </p>
   </section>
 
   <script>
@@ -95,6 +99,9 @@ const categories = ['Nature', 'Philosophy', 'Love', 'Identity', 'Society', 'Pers
         entries.forEach((entry) => { entry.hidden = !visible.includes(entry); });
         visible.forEach((entry) => results.append(entry));
         count.textContent = `${visible.length} ${visible.length === 1 ? 'piece' : 'pieces'}`;
+        empty.textContent = entries.length === 0
+          ? 'No published writing yet. New work will appear here when it is ready.'
+          : 'No writing found for those choices. Try another word or clear a filter.';
         empty.hidden = visible.length > 0;
       };
 

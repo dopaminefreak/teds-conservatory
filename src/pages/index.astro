@@ -61,6 +61,9 @@ const recent = published.slice(0, 4);
           </time>
         </div>
       ))}
+      {recent.length === 0 && (
+        <p class="no-results">No published writing yet. New work will appear here when it is ready.</p>
+      )}
     </div>
   </section>
 
